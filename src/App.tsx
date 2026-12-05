@@ -403,7 +403,8 @@ function App() {
               <a className="contact-method contact-email" href="mailto:samyamkhadka707@gmail.com"><span className="contact-method-icon"><Mail size={17} /></span><span><small>EMAIL</small><strong>samyamkhadka707@gmail.com</strong></span><ArrowUpRight size={16} /></a>
               <a className="contact-method" href="tel:+9779745401848"><span className="contact-method-icon"><Phone size={17} /></span><span><small>PHONE 01</small><strong>+977 9745401848</strong></span><ArrowUpRight size={16} /></a>
               <a className="contact-method" href="tel:+9779823364795"><span className="contact-method-icon"><Phone size={17} /></span><span><small>PHONE 02</small><strong>+977 9823364795</strong></span><ArrowUpRight size={16} /></a>
-            </div>            <a className="button button-primary contact-button" href="https://github.com/samyamkhadka07" target="_blank" rel="noreferrer">Find me on GitHub <ArrowUpRight size={17} /></a>
+            </div>
+            <a className="button button-primary contact-button" href="https://github.com/samyamkhadka07" target="_blank" rel="noreferrer">Find me on GitHub <ArrowUpRight size={17} /></a>
             <div className="contact-bottom">
               <span>KATHMANDU, NEPAL</span>
               <span>DESIGNED & BUILT WITH CARE</span>

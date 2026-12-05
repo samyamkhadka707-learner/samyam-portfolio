@@ -70,4 +70,4 @@ git remote add origin https://github.com/<your-username>/<your-repository>.git
 git push -u origin main
 ```
 
-The source repository is published at https://github.com/samyamkhadka707-learner/samyam-portfolio. Vercel is configured to deploy from the main branch.
+The source repository is published at https://github.com/samyamkhadka707-learner/samyam-portfolio. Connect this repository to a Vercel project and set the framework preset to Vite, build command to npm run build, and output directory to dist.
