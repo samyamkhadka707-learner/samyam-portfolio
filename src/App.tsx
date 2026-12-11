@@ -11,16 +11,19 @@ import {
   ArrowUp,
   ArrowUpRight,
   Code2,
+  Check,
+  Command,
+  Search,
   ExternalLink,
   Layers3,
   Mail,
-  Menu,
   Phone,
   Moon,
   Sun,
   X,
 } from 'lucide-react'
 import { projectCategories, projects, type PortfolioProject } from './data/projects'
+import './portfolio-experience.css'
 
 const currentYear = new Date().getFullYear()
 const themeStorageKey = 'samyam-portfolio-theme'
@@ -35,13 +38,6 @@ function getInitialTheme() {
     return false
   }
 }
-
-const navigation = [
-  { label: 'Work', href: '#work' },
-  { label: 'About', href: '#about' },
-  { label: 'Stack', href: '#stack' },
-  { label: 'Contact', href: '#contact' },
-]
 
 const capabilities = [
   { name: 'Backend systems', detail: 'APIs, auth, data modelling', icon: Code2 },
@@ -180,10 +176,38 @@ function ProjectDialog({
   )
 }
 
+
+function CommandPalette({ onClose }: { onClose: () => void }) {
+  const [query, setQuery] = useState('')
+  const items = [
+    { label: 'Explore selected work', detail: 'Projects and case studies', href: '#work', keywords: 'projects portfolio case studies' },
+    { label: 'About Samyam', detail: 'Background and engineering approach', href: '#about', keywords: 'about profile journey' },
+    { label: 'Technical toolbox', detail: 'Languages, frameworks and tools', href: '#stack', keywords: 'skills stack technologies' },
+    { label: 'Get in touch', detail: 'Email and contact details', href: '#contact', keywords: 'contact email hire' },
+  ]
+  const filtered = items.filter((item) => (item.label + ' ' + item.detail + ' ' + item.keywords).toLowerCase().includes(query.toLowerCase()))
+  useEffect(() => { document.getElementById('command-search')?.focus() }, [])
+  const navigate = (href: string) => { onClose(); window.location.hash = href }
+  return (
+    <motion.div className="command-backdrop" role="presentation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <motion.section className="command-panel" role="dialog" aria-modal="true" aria-labelledby="command-title" initial={{ opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }}>
+        <div className="command-search-row"><Search size={18} aria-hidden="true" /><input id="command-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Where would you like to go?" aria-label="Search portfolio sections" /><button type="button" className="command-escape" onClick={onClose}>ESC</button></div>
+        <div className="command-list"><p id="command-title" className="eyebrow">QUICK NAVIGATION</p>
+          {filtered.map((item, index) => <button type="button" className="command-item" key={item.href} onClick={() => navigate(item.href)}><span className="command-item-index">0{index + 1}</span><span className="command-item-copy"><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={16} /></button>)}
+          {filtered.length === 0 && <p className="command-empty">No matching section. Try “projects”, “skills” or “contact”.</p>}
+          <div className="command-bottom"><span>MOVE THROUGH THE PORTFOLIO</span><span>ENTER TO OPEN · ESC TO CLOSE</span></div>
+        </div>
+      </motion.section>
+    </motion.div>
+  )
+}
+
 function App() {
   const [activeCategory, setActiveCategory] = useState<(typeof projectCategories)[number]>('All')
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [portraitSrc, setPortraitSrc] = useState('')
+  const [copiedEmail, setCopiedEmail] = useState(false)
   const [lightMode, setLightMode] = useState(getInitialTheme)
   const reduceMotion = useReducedMotion()
 
@@ -198,6 +222,37 @@ function App() {
       // The theme still works for this session when storage is unavailable.
     }
   }, [lightMode])
+  useEffect(() => {
+    let active = true
+    fetch('/images/samyam-shiva-photo.webp.b64')
+      .then((response) => { if (!response.ok) throw new Error('Portrait asset unavailable'); return response.text() })
+      .then((encoded) => { if (active) setPortraitSrc('data:image/webp;base64,' + encoded.trim()) })
+      .catch(() => { if (active) setPortraitSrc('') })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    const handleShortcuts = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+      }
+      if (event.key === 'Escape') setPaletteOpen(false)
+    }
+    window.addEventListener('keydown', handleShortcuts)
+    return () => window.removeEventListener('keydown', handleShortcuts)
+  }, [])
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('samyamkhadka707@gmail.com')
+      setCopiedEmail(true)
+      window.setTimeout(() => setCopiedEmail(false), 1800)
+    } catch {
+      window.location.href = 'mailto:samyamkhadka707@gmail.com'
+    }
+  }
+
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 })
 
@@ -214,40 +269,13 @@ function App() {
     <div className={`site-shell ${lightMode ? 'light-mode' : ''}`}>
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
       <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Samyam Khadka, home">
-          <span className="wordmark-mark">S<span>.</span></span>
-          <span className="wordmark-name">SAMYAM KHADKA</span>
-        </a>
-        <nav id="primary-navigation" className={menuOpen ? 'main-nav nav-open' : 'main-nav'} aria-label="Main navigation">
-          {navigation.map((item) => (
-            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
-          ))}
-        </nav>
+        <a className="wordmark" href="#top" aria-label="Samyam Khadka, home"><span className="wordmark-mark">S<span>.</span></span><span className="wordmark-name">SAMYAM KHADKA</span></a>
         <div className="header-actions">
-          <button
-            className="icon-button theme-toggle"
-            onClick={() => setLightMode((value) => !value)}
-            aria-label={lightMode ? 'Switch to dark theme' : 'Switch to light theme'}
-            aria-pressed={lightMode}
-            title={lightMode ? 'Switch to dark mode' : 'Switch to light mode'}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={lightMode ? 'moon' : 'sun'}
-                initial={reduceMotion ? false : { opacity: 0, rotate: -35, scale: 0.7 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={reduceMotion ? undefined : { opacity: 0, rotate: 35, scale: 0.7 }}
-                transition={{ duration: 0.18 }}
-                className="theme-icon"
-              >
-                {lightMode ? <Moon size={17} /> : <Sun size={17} />}
-              </motion.span>
-            </AnimatePresence>
+          <button type="button" className="palette-trigger" onClick={() => setPaletteOpen(true)} aria-label="Open command palette"><Command size={15} /><span>Navigate</span><kbd>⌘ K</kbd></button>
+          <button className="icon-button theme-toggle" onClick={() => setLightMode((value) => !value)} aria-label={lightMode ? 'Switch to dark theme' : 'Switch to light theme'} aria-pressed={lightMode} title={lightMode ? 'Switch to dark mode' : 'Switch to light mode'}>
+            <AnimatePresence mode="wait" initial={false}><motion.span key={lightMode ? 'moon' : 'sun'} initial={reduceMotion ? false : { opacity: 0, rotate: -35, scale: 0.7 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} exit={reduceMotion ? undefined : { opacity: 0, rotate: 35, scale: 0.7 }} transition={{ duration: 0.18 }} className="theme-icon">{lightMode ? <Moon size={17} /> : <Sun size={17} />}</motion.span></AnimatePresence>
           </button>
           <a className="header-cta" href="#contact">Let's talk <ArrowUpRight size={15} /></a>
-          <button className="icon-button menu-toggle" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation">
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
       </header>
 
@@ -286,29 +314,11 @@ function App() {
             </div>
           </div>
 
-          <motion.div
-            className="hero-visual"
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.94, rotate: 2 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.9, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Abstract illustration of connected systems"
-            role="img"
-          >
-            <div className="visual-topline"><span>FIELD NOTES / 001</span><span>BUILD · TEST · REFINE</span></div>
-            <div className="visual-grid" />
-            <motion.div className="visual-ring ring-a" animate={reduceMotion ? undefined : { rotate: 360 }} transition={{ duration: 34, repeat: Infinity, ease: 'linear' }} />
-            <motion.div className="visual-ring ring-b" animate={reduceMotion ? undefined : { rotate: -360 }} transition={{ duration: 48, repeat: Infinity, ease: 'linear' }} />
-            <div className="visual-center">
-              <span className="center-cross">+</span>
-              <span className="center-initials">SK</span>
-              <span className="center-label">SYSTEMS<br />IN PROGRESS</span>
-            </div>
-            <span className="visual-node node-one">API</span>
-            <span className="visual-node node-two">DATA</span>
-            <span className="visual-node node-three">IDEAS</span>
-            <span className="visual-side-label">FIG. 01 — A WORK IN PROGRESS</span>
-            <div className="visual-bottomline"><span>THOUGHTFUL BY DESIGN</span><span>27° 42' N / 85° 19' E</span></div>
-          </motion.div>
+          <motion.figure className="hero-photo" initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}>
+            <img src={portraitSrc || undefined} alt="Samyam standing beside a large Shiva statue outdoors" fetchPriority="high" />
+            <figcaption><span>PERSONAL MOMENT / 2026</span><span>NEPAL <ArrowUpRight size={13} /></span></figcaption>
+            <span className="portrait-index">SK — 01</span>
+          </motion.figure>
         </section>
 
         <div className="ticker" aria-label="Areas of interest">
@@ -405,22 +415,20 @@ function App() {
               <a className="contact-method" href="tel:+9779823364795"><span className="contact-method-icon"><Phone size={17} /></span><span><small>PHONE 02</small><strong>+977 9823364795</strong></span><ArrowUpRight size={16} /></a>
             </div>
             <a className="button button-primary contact-button" href="https://github.com/samyamkhadka07" target="_blank" rel="noreferrer">Find me on GitHub <ArrowUpRight size={17} /></a>
-            <div className="contact-bottom">
-              <span>KATHMANDU, NEPAL</span>
-              <span>DESIGNED & BUILT WITH CARE</span>
-              <a href="#top">BACK TO TOP <ArrowUp size={14} /></a>
+            <div className="contact-bottom contact-terminal-row">
+              <span>KATHMANDU, NEPAL · UTC+5:45</span>
+              <button type="button" className="copy-email-button" onClick={copyEmail}>{copiedEmail ? <Check size={13} /> : <Code2 size={13} />}{copiedEmail ? 'EMAIL COPIED' : 'COPY EMAIL'}</button>
+              <a href="https://github.com/samyamkhadka07" target="_blank" rel="noreferrer">GITHUB <ArrowUpRight size={13} /></a>
+              <a href="#top">BACK TO TOP <ArrowUp size={13} /></a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="site-footer section-wrap">
-        <span>© {currentYear} SAMYAM KHADKA</span>
-        <span>BUILT WITH REACT, TYPESCRIPT & A LOT OF ITERATION.</span>
-        <a href="https://github.com/samyamkhadka07" target="_blank" rel="noreferrer">GITHUB <ArrowUpRight size={13} /></a>
-      </footer>
+
 
       <AnimatePresence>
+        {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
         {selectedProject && <ProjectDialog project={selectedProject} onClose={closeProject} />}
       </AnimatePresence>
     </div>
