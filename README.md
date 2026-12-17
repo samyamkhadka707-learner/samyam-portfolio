@@ -71,3 +71,10 @@ git push -u origin main
 ```
 
 The source repository is published at https://github.com/samyamkhadka707-learner/samyam-portfolio. Connect this repository to a Vercel project and set the framework preset to Vite, build command to npm run build, and output directory to dist.
+
+
+## Live preview
+
+This screenshot is captured from the running portfolio homepage. The project has no login page, so the homepage is shown instead.
+
+![Samyam Khadka portfolio homepage](public/readme-preview.png)
